@@ -5,28 +5,45 @@ namespace App\Filament\Pages;
 use App\Models\Anggota;
 use App\Models\Jurusan;
 use App\Models\Komisariat;
-use Filament\Pages\Page;
 use BackedEnum;
+use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Storage;
 
 class visualisasi extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::Map;
+
     protected string $view = 'filament.pages.visualisasi';
+
     protected static bool $isLazy = false;
 
     // Kita kirim data mentah ke view, tidak perlu property livewire yang reaktif
     public $anggotaJson;
+
     public $komisariatJson;
+
     public $jurusanOptions;
+
     public $komisariatOptions;
+
+    public $angkatanOptions;
+
+    public $kelaminOptions;
 
     public function mount()
     {
         // 1. Siapkan Option untuk Select Filter
         $this->jurusanOptions = Jurusan::pluck('nama_jurusan', 'id');
         $this->komisariatOptions = Komisariat::pluck('nama', 'id');
+        $this->angkatanOptions = Anggota::whereNotNull('tahun_masuk_kuliah')
+            ->distinct()
+            ->orderByDesc('tahun_masuk_kuliah')
+            ->pluck('tahun_masuk_kuliah');
+        $this->kelaminOptions = Anggota::whereNotNull('kelamin')
+            ->distinct()
+            ->orderBy('kelamin')
+            ->pluck('kelamin');
 
         $this->komisariatJson = Komisariat::whereNotNull('latitude')
             ->whereNotNull('longitude')

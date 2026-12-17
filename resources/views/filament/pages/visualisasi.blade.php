@@ -1,5 +1,10 @@
 <x-filament-panels::page>
     <style>
+        /* Pastikan elemen x-cloak tidak berkedip sebelum Alpine init */
+        [x-cloak] {
+            display: none !important;
+        }
+
         /* Fix Tombol Close InfoWindow Google Maps yang hilang akibat reset CSS Tailwind */
         .gm-style-iw button[title="Close"] {
             opacity: 1 !important;
@@ -17,25 +22,52 @@
         }
     </style>
 
-    {{-- TOOLBAR: Tombol kembali + filter (hanya muncul di mode anggota) --}}
-    <div class="flex flex-col gap-4">
-        <div id="btn-back-container" class="hidden flex flex-col sm:flex-row sm:items-center gap-4">
-            <button id="btn-kembali"
-                class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg shadow-sm ring-1 ring-gray-200 dark:ring-zinc-700 bg-white dark:bg-neutral-900 text-zinc-800 dark:text-white hover:bg-gray-50 hover:dark:bg-neutral-800 transition-all duration-200">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                Kembali ke Peta Komisariat
-            </button>
-            <div class="text-base font-bold text-gray-800 dark:text-white">
-                <span id="nama-komisariat-filter" class="text-emerald-600 dark:text-emerald-400"></span>
-            </div>
-        </div>
+    <div x-data="{ tab: 'komisariat' }"
+        x-init="$watch('tab', value => document.dispatchEvent(new CustomEvent('vis:tab', { detail: value })))"
+        class="flex flex-col gap-4">
 
-        <div id="filter-container" class="hidden">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+        {{-- TABS: Komisariat / Anggota --}}
+        <x-filament::tabs>
+            <x-filament::tabs.item x-on:click="tab = 'komisariat'" :alpine-active="'tab === \'komisariat\''"
+                icon="heroicon-m-map-pin">
+                Tampilkan Komisariat
+            </x-filament::tabs.item>
+            <x-filament::tabs.item x-on:click="tab = 'anggota'" :alpine-active="'tab === \'anggota\''"
+                icon="heroicon-m-users">
+                Tampilkan Anggota
+            </x-filament::tabs.item>
+        </x-filament::tabs>
+
+        {{-- PANEL FILTER (hanya muncul di tab "Tampilkan Anggota") --}}
+        <div id="filter-container" x-show="tab === 'anggota'" x-cloak>
+            {{-- Pencarian nama anggota --}}
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    for="filter-nama">
+                    Cari Nama Anggota
+                </label>
+                <input type="search" id="filter-nama" placeholder="Ketik nama anggota..."
+                    autocomplete="off"
+                    class="block w-full rounded-lg border-0 py-2 px-3 dark:text-white shadow-sm dark:bg-neutral-900 ring-1 ring-zinc-700 focus:ring-2 focus:ring-green-600 sm:text-sm sm:leading-6">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end mt-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                        for="filter-komisariat">
+                        Filter Komisariat
+                    </label>
+                    <select id="filter-komisariat"
+                        class="block w-full rounded-lg border-0 py-2 px-3 dark:text-white shadow-sm dark:bg-neutral-900 ring-1 ring-zinc-700 focus:ring-2 focus:ring-green-600 sm:text-sm sm:leading-6">
+                        <option value="">Semua Komisariat</option>
+                        @foreach ($this->komisariatOptions as $id => $nama)
+                            <option value="{{ $id }}">{{ $nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                        for="filter-jurusan">
                         Filter Jurusan
                     </label>
                     <select id="filter-jurusan"
@@ -46,8 +78,37 @@
                         @endforeach
                     </select>
                 </div>
-                {{-- Legenda gender --}}
-                <div class="flex items-center gap-6 pb-1">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                        for="filter-angkatan">
+                        Filter Tahun Masuk HMI
+                    </label>
+                    <select id="filter-angkatan"
+                        class="block w-full rounded-lg border-0 py-2 px-3 dark:text-white shadow-sm dark:bg-neutral-900 ring-1 ring-zinc-700 focus:ring-2 focus:ring-green-600 sm:text-sm sm:leading-6">
+                        <option value="">Semua Angkatan</option>
+                        @foreach ($this->angkatanOptions as $tahun)
+                            <option value="{{ $tahun }}">{{ $tahun }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                        for="filter-kelamin">
+                        Filter Jenis Kelamin
+                    </label>
+                    <select id="filter-kelamin"
+                        class="block w-full rounded-lg border-0 py-2 px-3 dark:text-white shadow-sm dark:bg-neutral-900 ring-1 ring-zinc-700 focus:ring-2 focus:ring-green-600 sm:text-sm sm:leading-6">
+                        <option value="">Semua Jenis Kelamin</option>
+                        @foreach ($this->kelaminOptions as $kelamin)
+                            <option value="{{ $kelamin }}">{{ $kelamin }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            {{-- Legenda gender + Reset Filter --}}
+            <div class="flex flex-wrap items-center justify-between gap-4 mt-4">
+                <div class="flex items-center gap-6">
                     <div class="flex items-center gap-2">
                         <img src="http://maps.google.com/mapfiles/ms/icons/blue-dot.png" class="w-5 h-5" alt="">
                         <span class="text-sm text-gray-600 dark:text-gray-400">Laki-laki</span>
@@ -57,6 +118,15 @@
                         <span class="text-sm text-gray-600 dark:text-gray-400">Perempuan</span>
                     </div>
                 </div>
+                <button type="button" id="btn-reset-filter"
+                    class="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:underline transition-colors duration-150">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Reset Filter
+                </button>
             </div>
         </div>
 
@@ -81,15 +151,6 @@
                 <div class="space-y-2">
                     <h2 id="kom-nama" class="text-2xl font-bold dark:text-white text-gray-900"></h2>
                     <div id="kom-extra" class="space-y-1 text-sm text-gray-500 dark:text-gray-400"></div>
-                </div>
-                <div class="shrink-0">
-                    <button id="btn-lihat-anggota"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-all duration-200 shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        Lihat Semua Anggota
-                    </button>
                 </div>
             </div>
         </div>
@@ -207,17 +268,17 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeMarkers = [];
     let currentMode   = 'komisariat'; // 'komisariat' | 'anggota'
     let sharedInfoWindow = null;
-    let selectedKomisariatId = null;
 
     // ── ELEMENTS ──────────────────────────────────────────────────────────────
-    const elBtnBackContainer = document.getElementById('btn-back-container');
-    const elBtnKembali       = document.getElementById('btn-kembali');
-    const elFilterContainer  = document.getElementById('filter-container');
+    const elFilterKomisariat = document.getElementById('filter-komisariat');
     const elSelectJurusan    = document.getElementById('filter-jurusan');
+    const elFilterAngkatan   = document.getElementById('filter-angkatan');
+    const elFilterKelamin    = document.getElementById('filter-kelamin');
+    const elFilterNama       = document.getElementById('filter-nama');
+    const elBtnReset         = document.getElementById('btn-reset-filter');
     const elCounter          = document.getElementById('marker-count');
     const elKomisariatPanel  = document.getElementById('komisariat-panel');
     const elDetailPanel      = document.getElementById('detail-panel');
-    const elBtnLihatAnggota  = document.getElementById('btn-lihat-anggota');
 
     // ── MAP INIT ──────────────────────────────────────────────────────────────
     function initializeMap() {
@@ -294,15 +355,28 @@ document.addEventListener('DOMContentLoaded', () => {
         elCounter.innerText = activeMarkers.length;
     }
 
+    // ── FILTER ANGGOTA (nama + 4 select) ──────────────────────────────────────
+    function applyFilters() {
+        const q      = elFilterNama.value.trim().toLowerCase();
+        const komId  = elFilterKomisariat.value;
+        const jurId  = elSelectJurusan.value;
+        const thnId  = elFilterAngkatan.value;
+        const kelId  = elFilterKelamin.value;
+
+        return rawDataAnggota.filter(a =>
+            (q === '' || (a.nama || '').toLowerCase().includes(q)) &&
+            (komId === '' || a.komisariat_id == komId) &&
+            (jurId === '' || a.jurusan_id == jurId) &&
+            (thnId === '' || String(a.tahun_masuk_kuliah ?? '') === thnId) &&
+            (kelId === '' || (a.kelamin || '').toLowerCase().trim() === kelId.toLowerCase().trim())
+        );
+    }
+
     // ── RENDER: ANGGOTA ───────────────────────────────────────────────────────
     function renderAnggotaMarkers() {
         clearMap();
 
-        const jurId    = elSelectJurusan.value;
-        const filtered = rawDataAnggota.filter(a =>
-            (jurId === '' || a.jurusan_id == jurId) &&
-            (selectedKomisariatId === null || a.komisariat_id == selectedKomisariatId)
-        );
+        const filtered = applyFilters();
 
         filtered.forEach(item => {
             const lat = parseFloat(item.latitude);
@@ -337,7 +411,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── PANEL: KOMISARIAT ─────────────────────────────────────────────────────
     function showKomisariatPanel(data) {
-        selectedKomisariatId = data.id;
         document.getElementById('kom-nama').textContent = data.nama;
 
         const extras = [];
@@ -376,40 +449,47 @@ document.addEventListener('DOMContentLoaded', () => {
         scrollTo(elDetailPanel);
     }
 
-    // ── MODE SWITCHES ─────────────────────────────────────────────────────────
-    function switchToAnggotaMode() {
-        currentMode = 'anggota';
-
-        const kom = rawDataKomisariat.find(k => k.id == selectedKomisariatId);
-        const namaKom = kom ? kom.nama : '-';
-        document.getElementById('nama-komisariat-filter').textContent = namaKom;
+    // ── TAB SWITCH (dipanggil dari event Alpine 'vis:tab') ────────────────────
+    function setTab(tab) {
+        currentMode = (tab === 'anggota') ? 'anggota' : 'komisariat';
 
         elKomisariatPanel.classList.add('hidden');
         elDetailPanel.classList.add('hidden');
-        elBtnBackContainer.classList.remove('hidden');
-        elFilterContainer.classList.remove('hidden');
-        renderAnggotaMarkers();
-        // Scroll kembali ke peta
-        document.getElementById('map-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+        if (sharedInfoWindow) sharedInfoWindow.close();
 
-    function switchToKomisariatMode() {
-        currentMode = 'komisariat';
-        elKomisariatPanel.classList.add('hidden');
-        elDetailPanel.classList.add('hidden');
-        elBtnBackContainer.classList.add('hidden');
-        elFilterContainer.classList.add('hidden');
-        elSelectJurusan.value = '';
-        renderKomisariatMarkers();
+        if (currentMode === 'anggota') {
+            renderAnggotaMarkers();
+        } else {
+            renderKomisariatMarkers();
+        }
+
         document.getElementById('map-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // ── EVENT LISTENERS ───────────────────────────────────────────────────────
-    elBtnLihatAnggota.addEventListener('click', switchToAnggotaMode);
-    elBtnKembali.addEventListener('click', switchToKomisariatMode);
-    elSelectJurusan.addEventListener('change', () => {
+    document.addEventListener('vis:tab', e => setTab(e.detail));
+
+    function onFilterChanged() {
+        if (currentMode !== 'anggota') return;
         elDetailPanel.classList.add('hidden');
         renderAnggotaMarkers();
+    }
+
+    [elFilterKomisariat, elSelectJurusan, elFilterAngkatan, elFilterKelamin].forEach(sel => {
+        sel.addEventListener('change', onFilterChanged);
+    });
+
+    // Pencarian nama: real-time saat mengetik
+    elFilterNama.addEventListener('input', onFilterChanged);
+
+    // Reset: kembalikan semua filter (search + 4 select) ke default
+    elBtnReset.addEventListener('click', () => {
+        elFilterNama.value = '';
+        elFilterKomisariat.value = '';
+        elSelectJurusan.value = '';
+        elFilterAngkatan.value = '';
+        elFilterKelamin.value = '';
+        onFilterChanged();
     });
 
     // ── BOOT ──────────────────────────────────────────────────────────────────

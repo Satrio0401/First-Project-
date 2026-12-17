@@ -22,118 +22,211 @@
         }
     </style>
 
-    <div x-data="{ tab: 'komisariat' }"
-        x-init="$watch('tab', value => document.dispatchEvent(new CustomEvent('vis:tab', { detail: value })))"
-        class="flex flex-col gap-4">
+    
+<div x-data="{ tab: 'komisariat' }"
+    x-init="$watch('tab', value => document.dispatchEvent(new CustomEvent('vis:tab', { detail: value })))"
+    class="space-y-6">
 
-        {{-- TABS: Komisariat / Anggota --}}
-        <x-filament::tabs>
-            <x-filament::tabs.item x-on:click="tab = 'komisariat'" :alpine-active="'tab === \'komisariat\''"
-                icon="heroicon-m-map-pin">
-                Tampilkan Komisariat
-            </x-filament::tabs.item>
-            <x-filament::tabs.item x-on:click="tab = 'anggota'" :alpine-active="'tab === \'anggota\''"
-                icon="heroicon-m-users">
-                Tampilkan Anggota
-            </x-filament::tabs.item>
-        </x-filament::tabs>
+    {{-- JUDUL --}}
+    <div>
+        <h2 class="text-lg font-bold text-gray-900 dark:text-white">
+            Visualisasi Data Keanggotaan
+        </h2>
+    </div>
 
-        {{-- PANEL FILTER (hanya muncul di tab "Tampilkan Anggota") --}}
-        <div id="filter-container" x-show="tab === 'anggota'" x-cloak>
-            {{-- Pencarian nama anggota --}}
-            <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                    for="filter-nama">
-                    Cari Nama Anggota
-                </label>
-                <input type="search" id="filter-nama" placeholder="Ketik nama anggota..."
-                    autocomplete="off"
-                    class="block w-full rounded-lg border-0 py-2 px-3 dark:text-white shadow-sm dark:bg-neutral-900 ring-1 ring-zinc-700 focus:ring-2 focus:ring-green-600 sm:text-sm sm:leading-6">
-            </div>
+    {{-- MODE TAMPILAN --}}
+    <div>
+        <label class="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-3">
+            MODE TAMPILAN
+        </label>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end mt-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                        for="filter-komisariat">
-                        Filter Komisariat
-                    </label>
-                    <select id="filter-komisariat"
-                        class="block w-full rounded-lg border-0 py-2 px-3 dark:text-white shadow-sm dark:bg-neutral-900 ring-1 ring-zinc-700 focus:ring-2 focus:ring-green-600 sm:text-sm sm:leading-6">
-                        <option value="">Semua Komisariat</option>
-                        @foreach ($this->komisariatOptions as $id => $nama)
-                            <option value="{{ $id }}">{{ $nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                        for="filter-jurusan">
-                        Filter Jurusan
-                    </label>
-                    <select id="filter-jurusan"
-                        class="block w-full rounded-lg border-0 py-2 px-3 dark:text-white shadow-sm dark:bg-neutral-900 ring-1 ring-zinc-700 focus:ring-2 focus:ring-green-600 sm:text-sm sm:leading-6">
-                        <option value="">Semua Jurusan</option>
-                        @foreach ($this->jurusanOptions as $id => $nama)
-                            <option value="{{ $id }}">{{ $nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                        for="filter-angkatan">
-                        Filter Tahun Masuk HMI
-                    </label>
-                    <select id="filter-angkatan"
-                        class="block w-full rounded-lg border-0 py-2 px-3 dark:text-white shadow-sm dark:bg-neutral-900 ring-1 ring-zinc-700 focus:ring-2 focus:ring-green-600 sm:text-sm sm:leading-6">
-                        <option value="">Semua Angkatan</option>
-                        @foreach ($this->angkatanOptions as $tahun)
-                            <option value="{{ $tahun }}">{{ $tahun }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                        for="filter-kelamin">
-                        Filter Jenis Kelamin
-                    </label>
-                    <select id="filter-kelamin"
-                        class="block w-full rounded-lg border-0 py-2 px-3 dark:text-white shadow-sm dark:bg-neutral-900 ring-1 ring-zinc-700 focus:ring-2 focus:ring-green-600 sm:text-sm sm:leading-6">
-                        <option value="">Semua Jenis Kelamin</option>
-                        @foreach ($this->kelaminOptions as $kelamin)
-                            <option value="{{ $kelamin }}">{{ $kelamin }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
+        <div class="grid grid-cols-2 gap-3">
 
-            {{-- Legenda gender + Reset Filter --}}
-            <div class="flex flex-wrap items-center justify-between gap-4 mt-4">
-                <div class="flex items-center gap-6">
-                    <div class="flex items-center gap-2">
-                        <img src="http://maps.google.com/mapfiles/ms/icons/blue-dot.png" class="w-5 h-5" alt="">
-                        <span class="text-sm text-gray-600 dark:text-gray-400">Laki-laki</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <img src="http://maps.google.com/mapfiles/ms/icons/pink-dot.png" class="w-5 h-5" alt="">
-                        <span class="text-sm text-gray-600 dark:text-gray-400">Perempuan</span>
-                    </div>
-                </div>
-                <button type="button" id="btn-reset-filter"
-                    class="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:underline transition-colors duration-150">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                    Reset Filter
-                </button>
-            </div>
-        </div>
+            {{-- TAB KOMISARIAT --}}
+            <button type="button"
+                x-on:click="tab = 'komisariat'"
+                x-bind:class="tab === 'komisariat'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-800'"
+                class="min-h-[80px] rounded-xl flex flex-col items-center justify-center gap-2 transition-all duration-200">
 
-        <div class="text-sm font-medium text-gray-500 dark:text-gray-400">
-            Menampilkan: <span id="marker-count" class="font-bold text-gray-700 dark:text-gray-200">0</span> marker
+                <x-filament::icon
+                    icon="heroicon-o-map-pin"
+                    class="w-5 h-5" />
+
+                <span class="text-sm font-semibold">
+                    Tampilkan Komisariat
+                </span>
+            </button>
+
+            {{-- TAB ANGGOTA --}}
+            <button type="button"
+                x-on:click="tab = 'anggota'"
+                x-bind:class="tab === 'anggota'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-zinc-800'"
+                class="min-h-[80px] rounded-xl flex flex-col items-center justify-center gap-2 transition-all duration-200">
+
+                <x-filament::icon
+                    icon="heroicon-o-users"
+                    class="w-5 h-5" />
+
+                <span class="text-sm font-semibold">
+                    Tampilkan Anggota
+                </span>
+            </button>
+
         </div>
     </div>
+
+    {{-- PANEL PENCARIAN DAN FILTER --}}
+    <div x-show="tab === 'anggota'" x-cloak
+        class="border-t border-gray-200 dark:border-zinc-700 pt-6">
+
+        <h3 class="text-base font-bold text-gray-900 dark:text-white mb-5">
+            PENCARIAN DAN FILTER DATA
+        </h3>
+
+        {{-- PENCARIAN NAMA --}}
+        <div class="mb-6">
+            <label for="filter-nama"
+                class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
+                Pencarian Anggota
+            </label>
+
+            <div class="relative">
+                <x-filament::icon
+                    icon="heroicon-o-magnifying-glass"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+
+                <input type="search"
+                    id="filter-nama"
+                    placeholder="Masukkan nama anggota..."
+                    autocomplete="off"
+                    class="block w-full rounded-lg border-0 py-3 pl-10 pr-3 text-sm
+                    bg-white dark:bg-zinc-900
+                    text-gray-900 dark:text-white
+                    ring-1 ring-gray-300 dark:ring-zinc-700
+                    focus:ring-2 focus:ring-emerald-600">
+            </div>
+        </div>
+
+        {{-- GRID FILTER --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+
+            {{-- KOMISARIAT --}}
+            <div>
+                <label for="filter-komisariat"
+                    class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
+                    Komisariat
+                </label>
+
+                <select id="filter-komisariat"
+                    class="w-full rounded-lg border-0 py-2.5 px-3 text-sm
+                    bg-white dark:bg-zinc-900
+                    text-gray-700 dark:text-white
+                    ring-1 ring-gray-300 dark:ring-zinc-700
+                    focus:ring-2 focus:ring-emerald-600">
+                    <option value="">Semua Komisariat</option>
+
+                    @foreach ($this->komisariatOptions as $id => $nama)
+                        <option value="{{ $id }}">{{ $nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            {{-- JURUSAN --}}
+            <div>
+                <label for="filter-jurusan"
+                    class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
+                    Jurusan
+                </label>
+
+                <select id="filter-jurusan"
+                    class="w-full rounded-lg border-0 py-2.5 px-3 text-sm
+                    bg-white dark:bg-zinc-900
+                    text-gray-700 dark:text-white
+                    ring-1 ring-gray-300 dark:ring-zinc-700
+                    focus:ring-2 focus:ring-emerald-600">
+                    <option value="">Semua Jurusan</option>
+
+                    @foreach ($this->jurusanOptions as $id => $nama)
+                        <option value="{{ $id }}">{{ $nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            {{-- TAHUN MASUK HMI --}}
+            <div>
+                <label for="filter-angkatan"
+                    class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
+                    Tahun Masuk HMI
+                </label>
+
+                <select id="filter-angkatan"
+                    class="w-full rounded-lg border-0 py-2.5 px-3 text-sm
+                    bg-white dark:bg-zinc-900
+                    text-gray-700 dark:text-white
+                    ring-1 ring-gray-300 dark:ring-zinc-700
+                    focus:ring-2 focus:ring-emerald-600">
+                    <option value="">Semua Angkatan</option>
+
+                    @foreach ($this->angkatanOptions as $tahun)
+                        <option value="{{ $tahun }}">{{ $tahun }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            {{-- JENIS KELAMIN --}}
+            <div>
+                <label for="filter-kelamin"
+                    class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
+                    Jenis Kelamin
+                </label>
+
+                <select id="filter-kelamin"
+                    class="w-full rounded-lg border-0 py-2.5 px-3 text-sm
+                    bg-white dark:bg-zinc-900
+                    text-gray-700 dark:text-white
+                    ring-1 ring-gray-300 dark:ring-zinc-700
+                    focus:ring-2 focus:ring-emerald-600">
+                    <option value="">Semua</option>
+
+                    @foreach ($this->kelaminOptions as $kelamin)
+                        <option value="{{ $kelamin }}">{{ $kelamin }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+        </div>
+
+        {{-- COUNTER DAN RESET --}}
+        <div class="flex items-center justify-between gap-4 mt-7">
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+                Menampilkan
+                <span id="marker-count" class="font-semibold text-gray-800 dark:text-white">0</span>
+                data
+            </div>
+
+            <button type="button"
+                id="btn-reset-filter"
+                class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 hover:underline">
+                Reset Filter
+            </button>
+        </div>
+
+    </div>
+
+    {{-- COUNTER KOMISARIAT --}}
+    <div x-show="tab === 'komisariat'"
+        class="text-sm text-gray-500 dark:text-gray-400">
+        Menampilkan
+        <span id="komisariat-count" class="font-semibold text-gray-800 dark:text-white">0</span>
+        data
+    </div>
+
+</div>
+
 
     {{-- MAP --}}
     <div class="w-full mt-4 bg-white rounded-xl shadow-sm ring-1 ring-gray-950/5 overflow-hidden">
@@ -352,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activeMarkers.push(marker);
         });
 
-        elCounter.innerText = activeMarkers.length;
+        document.getElementById('komisariat-count').innerText = activeMarkers.length;
     }
 
     // ── FILTER ANGGOTA (nama + 4 select) ──────────────────────────────────────
